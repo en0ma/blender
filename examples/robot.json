@@ -1,0 +1,13 @@
+{
+  "skill": "industrial_robot",
+  "parameters": {
+    "scale": 1,
+    "accent": 0.8
+  },
+  "views": [
+    "front",
+    "right",
+    "three_quarter"
+  ],
+  "resolution": 320
+}

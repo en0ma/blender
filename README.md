@@ -79,3 +79,11 @@ The local stdio MCP server exposes five tools: list_skills, plan_production, exe
 ```
 
 If your client does not support cwd, set PYTHONPATH to the absolute repository root instead. Configure BLENDER_WORKSPACE to override the local artifacts/jobs location. Allow up to 360 seconds for synchronous tool calls. No cloud credentials needed. Jobs use unique directories, bounded inputs, a 300-second process timeout, quality reports, preview images, SHA-256 artifact hashes and explicit acceptance. A narrow camera repair is allowed once. The real stdio client regression executes a Blender job and reads its preview. The initial catalog supports annular parts and organic sculptures, with optional basic turntable keyframes. The planner is deterministic; an external AI client must interpret prompts, select recipes and judge previews. No autonomous LLM loop, arbitrary Python MCP tool, semantic vision model, remote service or general animation recipe is exposed yet. This is not an OS sandbox.
+
+## Complex production benchmark (Phase 7, industrial robot)
+
+```sh
+python -m production.cli examples/robot.json
+```
+
+The industrial_robot recipe builds a stylized multi-part articulated robot with procedural housings, rigid bone attachments, metal and enamel materials, an editable 61-frame animation, and a tool center validation marker. The job checks per-component topology, material assignment, endpoint accuracy, marker alignment, bone length and contact drift. It writes three motion frames in addition to requested inspection views. CI exercises this recipe through a real MCP client, including preview retrieval. See skills/industrial-robot.md. It is not a general six-axis industrial manipulator, collision simulation or measured artistic-quality benchmark.

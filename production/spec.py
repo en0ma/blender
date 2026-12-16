@@ -5,6 +5,8 @@ CATALOG={
     "annular_part":{"description":"Parametric machined annular part",
                     "parameters":{"radius":[.2,3.0,1.0],"height":[.1,3.0,.5],
                                   "bore_ratio":[.15,.8,.45]}},
+    "industrial_robot":{"description":"Animated industrial-style two-axis robot with rigid armature attachments",
+                        "parameters":{"scale":[.7,1.4,1.0],"accent":[.15,1.,.8]}},
     "organic_sculpture":{"description":"Subdivided asymmetric glazed sculpture",
                     "parameters":{"radius":[.2,1.5,.7],"height":[.5,4.,2.4],
                                   "twist":[-2.,2.,1.2],"lobes":[0,8,5]}}
@@ -39,10 +41,12 @@ def normalize(spec):
     turntable=spec.get("turntable",False)
     if type(turntable) is not bool:
         raise ValueError("turntable must be boolean")
+    if skill=="industrial_robot" and turntable:
+        raise ValueError("Robot uses articulated motion instead of turntable")
     return dict(skill=skill,parameters=params,views=views,resolution=res,turntable=turntable)
 
 def plan(spec):
     s=normalize(spec)
     return {"spec":s,"steps":["construct:"+s["skill"],"validate_geometry","assign_material",
-                "validate_material"]+(["animate_turntable"] if s["turntable"] else [])+
+                "validate_material"]+(["animate_articulated_robot","validate_motion","render_motion_frames"] if s["skill"]=="industrial_robot" else (["animate_turntable"] if s["turntable"] else []))+
                 ["render_and_validate:"+v for v in s["views"]]+["save_editable_scene","write_report"]}

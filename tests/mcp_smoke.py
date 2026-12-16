@@ -34,7 +34,15 @@ async def main():
             assert fetched["artifacts"]==job["artifacts"]
             image=await session.call_tool("view_preview",{"job_id":job["job_id"],"view":"front"})
             assert not image.isError and any(c.type=="image" and c.mimeType=="image/png" for c in image.content),image
-            print("MCP protocol and Blender production passed:",job["job_id"])
+            robot=json.loads((root/"examples"/"robot.json").read_text())
+            assert "industrial_robot" in catalog
+            robot_job=await call("execute_production",{"spec":robot})
+            assert robot_job["status"]=="accepted",robot_job
+            assert robot_job["report"]["checks"]["articulated_motion"]["passed"]
+            assert all(f"motion_{f:03d}.png" in robot_job["artifacts"] for f in (1,31,61))
+            image=await session.call_tool("view_preview",{"job_id":robot_job["job_id"],"view":"motion_031"})
+            assert not image.isError and any(c.type=="image" for c in image.content)
+            print("MCP protocol and Blender production passed:",job["job_id"],robot_job["job_id"])
 
 if __name__=="__main__":
     asyncio.run(main())

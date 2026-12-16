@@ -16,6 +16,13 @@ class SpecTests(unittest.TestCase):
                      {"skill":"organic_sculpture","parameters":{"lobes":2.5}}):
             with self.subTest(spec=spec),self.assertRaises(ValueError):
                 normalize(spec)
+    def test_robot(self):
+        s=normalize({"skill":"industrial_robot"})
+        self.assertIn("validate_motion",plan(s)["steps"])
+        with self.assertRaises(ValueError):
+            normalize({"skill":"industrial_robot","turntable":True})
+        with self.assertRaises(ValueError):
+            normalize({"skill":"industrial_robot","parameters":{"scale":5}})
     def test_paths(self):
         with self.assertRaises(ValueError):
             job_path("../../secret")
