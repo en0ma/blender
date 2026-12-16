@@ -1,0 +1,2 @@
+# V3 facial construction experiment
+V2 rejected: three connected components and inadequate face. Replace analytic facial displacement with an explicit landmark cage, subdivision and anchored ear cartilage paths. Retain V2 for comparison. This is an assistant-authored geometry experiment, not a live agent run or approved sculpt. Eyelid topology, nostrils, lips and full-body anatomy still require review. Do not advance to costume or animation until accepted.
