@@ -24,7 +24,7 @@ def inventory(detail=False):
               "dimensions":list(obj.dimensions),"parent":obj.parent.name if obj.parent else None,
               "materials":[m.name if m else None for m in getattr(obj.data,"materials",[])],
               "modifiers":[{"name":m.name,"type":m.type} for m in obj.modifiers],
-              "animated":bool(obj.animation_data and obj.animation_data.action)}
+              "animated":bool(obj.animation_data and (obj.animation_data.action or obj.animation_data.nla_tracks or obj.animation_data.drivers))}
         if obj.type=="ARMATURE":
             item["bones"]=[b.name for b in obj.data.bones][:200]
         if detail and obj.type=="MESH":
@@ -34,7 +34,13 @@ def inventory(detail=False):
             "frame":scene.frame_current,"frame_range":[scene.frame_start,scene.frame_end],
             "fps":scene.render.fps/scene.render.fps_base,"object_count":len(scene.objects),
             "objects":objs,"truncated":len(scene.objects)>500,
-            "camera":scene.camera.name if scene.camera else None}
+            "camera":scene.camera.name if scene.camera else None,
+            "action_count":len(bpy.data.actions),
+            "animation_datablocks":sum(bool(getattr(d,"animation_data",None) and
+                (d.animation_data.action or d.animation_data.nla_tracks or d.animation_data.drivers))
+                for d in list(bpy.data.shape_keys)+list(bpy.data.materials)+list(bpy.data.scenes)
+                    +list(bpy.data.meshes)+list(bpy.data.armatures)+list(bpy.data.node_groups)),
+            "uv_mesh_count":sum(bool(o.data.uv_layers) for o in scene.objects if o.type=="MESH")}
 
 def properties(rna):
     rows=[]

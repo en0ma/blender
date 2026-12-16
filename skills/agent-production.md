@@ -13,3 +13,5 @@ Do not treat the recipe catalog as a capability ceiling. Trusted Studio permits 
 The studio can now be driven by the experimental agent/ loop using an external multimodal LLM. It does not currently include its own trained LLM, image-to-3D model, motion model, licensed asset library, or professional artistic evaluator. An external agent must supply reasoning. Arbitrary code is local trusted execution, not sandboxed; never run untrusted generated code on a privileged host.
 
 Apply the standards in skills/artistic-realism.md. Prefer original Blender-native construction; distinguish authored motion, motion reference, and actual capture. Treat scientific plausibility and visual craftsmanship as explicit review criteria.
+
+For character projects use the enforced stage controller and review criteria in skills/professional-character.md; do not use the unscoped generic loop as the production approval path.

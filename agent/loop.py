@@ -98,7 +98,7 @@ def collect(sid,revision,inventory,motion,resolution):
     return images,evidence,sorted(set(flags))
 
 def run(brief,planner,critic,references=(),*,motion=False,max_actions=8,
-        resolution=384,min_score=8.0):
+        resolution=384,min_score=8.0,session_id=None,stage=None):
     sessions.enabled()
     if os.environ.get("BLENDER_AGENT_ALLOW_GENERATED_CODE")!="1":
         raise PermissionError("Explicit BLENDER_AGENT_ALLOW_GENERATED_CODE=1 required on an isolated trusted worker")
@@ -113,11 +113,13 @@ def run(brief,planner,critic,references=(),*,motion=False,max_actions=8,
     refs=[(f"User reference {i+1}",Path(p).resolve()) for i,p in enumerate(references)]
     for _,p in refs:
         if not p.is_file(): raise ValueError("Reference unavailable: "+str(p))
-    state=sessions.create_session()
+    state=sessions.create_session() if session_id is None else sessions.state(session_id)
     sid=state["session_id"]
-    path=sessions.folder(sid)/"agent-report.json"
+    import uuid
+    path=sessions.folder(sid)/("agent-report-"+uuid.uuid4().hex+".json" if stage else "agent-report.json")
     journal={"session_id":sid,"brief":brief,"motion_requested":motion,
-             "status":"running","actions":[],"best_revision":None,
+             "status":"running","actions":[],"best_revision":None,"stage":stage,
+             "starting_revision":state["head"],
              "note":"Model judgments are provisional; independent human review required."}
     best=None
     latest=None
@@ -125,13 +127,16 @@ def run(brief,planner,critic,references=(),*,motion=False,max_actions=8,
     feedback={}
     skills=(sessions.ROOT/"skills"/"agent-production.md").read_text()
     skills+="\n\n"+(sessions.ROOT/"skills"/"artistic-realism.md").read_text()
+    if stage:
+        skills+="\n\n"+(sessions.ROOT/"skills"/"professional-character.md").read_text()
+        skills+="\nCURRENT STAGE ONLY: "+json.dumps(stage)+"\nDo not execute later stages. Assess only the current stage; ignore unfinished future-stage deliverables."
     def persist(): sessions.write_json(path,journal)
     persist()
     try:
         for i in range(max_actions):
             head=sessions.state(sid)["head"]
             prompt=json.dumps({"brief":brief,"motion_requested":motion,"current_revision":head,
-                "workflow":skills,"feedback":feedback,"remaining_actions":max_actions-i},ensure_ascii=False)
+                "workflow":skills,"stage":stage,"feedback":feedback,"remaining_actions":max_actions-i},ensure_ascii=False)
             choice=planner.complete(PLANNER,prompt,refs+last_images)
             entry={"step":i+1,"parent":head,"decision":choice}
             journal["actions"].append(entry)
@@ -159,6 +164,15 @@ def run(brief,planner,critic,references=(),*,motion=False,max_actions=8,
                 persist()
                 continue
             inventory=inv["report"]["data"]
+            if stage:
+                from agent.character_pipeline import stage_flags
+                blockers=stage_flags(stage["id"],inventory)
+                if blockers:
+                    entry["flags"]=blockers
+                    sessions.checkout(sid,rev,head)
+                    feedback={"error":"Stage boundary violation","flags":blockers,"previous_review":latest}
+                    persist()
+                    continue
             images,evidence,flags=collect(sid,rev,inventory,motion,resolution)
             entry["evidence"]=evidence
             entry["flags"]=flags
@@ -169,7 +183,7 @@ def run(brief,planner,critic,references=(),*,motion=False,max_actions=8,
                 continue
             review_prompt=json.dumps({"brief":brief,"motion_requested":motion,
                       "revision":rev,"inventory":inventory,"render_evidence":evidence,
-                      "technical_flags":flags,"artistic_standards":skills},ensure_ascii=False)
+                      "technical_flags":flags,"stage":stage,"artistic_standards":skills},ensure_ascii=False)
             critique=validate_critique(critic.complete(CRITIC,review_prompt,refs+images),motion)
             review={"revision":rev,"critique":critique,"score":score(critique),"flags":flags}
             entry["review"]=review
