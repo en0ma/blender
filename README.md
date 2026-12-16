@@ -95,3 +95,23 @@ python -m production.cli examples/car.json
 ```
 
 The concept_car recipe creates a continuous subdivided coupe body, four editable Boolean wheel arches, a separate tinted canopy, four detailed wheel assemblies, layered trim and lighting details. It validates evaluated per-part solids, body volume removed by the cuts, axle dimensions, wheel-center height, 61-frame travel and rolling consistency. CI requests the recipe through MCP and retrieves a preview. The editable scene and six PNG previews are produced for the example. See skills/automotive.md for workflow and limits. This is a stylized concept, not a photorealistic or engineering-certified car.
+
+## General-purpose trusted Blender Studio
+
+The fixed recipe catalog is retained for regression testing. The new separate local stdio server gives a trusted agent arbitrary native bpy execution, versioned .blend snapshots, scene inspection, Blender RNA discovery, actual image previews, and rollback. It does not require selecting a recipe.
+
+Run from the repository root with the MCP virtual environment installed:
+
+```sh
+BLENDER_TRUSTED_CODE=1 .venv/bin/python -m studio.mcp_server
+```
+
+MCP client configuration (replace paths):
+
+```json
+{"mcpServers":{"blender-studio":{"command":"/absolute/path/blender/.venv/bin/python","args":["-m","studio.mcp_server"],"cwd":"/absolute/path/blender","env":{"BLENDER_TRUSTED_CODE":"1","BLENDER_EXECUTABLE":"/absolute/path/to/blender"}}}}
+```
+
+Tools: create_scene, scene_history, execute_bpy, inspect_scene, discover_api, render_scene, view_render, checkout_revision. Use current revision as an optimistic concurrency precondition. A successful edit writes a new .blend snapshot; failed edits leave the head unchanged under normal trusted operation. Checkout retains later revisions. Read/render operations run against a snapshot and do not commit changes. Attempts retain input, logs and result. A crashed host can leave a .lock directory; remove it only after confirming no active operation.
+
+The worker runs arbitrary trusted Python with the local user's privileges. It is explicitly disabled unless BLENDER_TRUSTED_CODE=1. It is not an OS sandbox or safe remote execution service. Use only with trusted agents and an isolated disposable machine if reviewing unknown code. External resources must be packed or managed explicitly; snapshots version the .blend, not arbitrary external files. Each call starts a fresh Blender process, not persistent Python variables or GUI context. See skills/agent-production.md for the creative review loop. The new CI regression creates a model outside the recipe catalog, renders it, revises and animates it, tests failed execution and stale writes, and rolls back through real MCP.

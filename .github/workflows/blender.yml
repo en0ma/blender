@@ -12,7 +12,7 @@ jobs:
   headless:
     name: Blender ${{ matrix.version }} CPU
     runs-on: ubuntu-24.04
-    timeout-minutes: 35
+    timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix:
@@ -81,6 +81,10 @@ jobs:
         env:
           BLENDER_WORKSPACE: ${{ github.workspace }}/artifacts/jobs
         run: '"$RUNNER_TEMP/mcp-venv/bin/python" tests/mcp_smoke.py'
+      - name: Test trusted Studio MCP scene revisions
+        env:
+          BLENDER_STUDIO_WORKSPACE: ${{ github.workspace }}/artifacts/studio
+        run: '"$RUNNER_TEMP/mcp-venv/bin/python" tests/studio_smoke.py'
       - name: Upload Blender evidence
         if: always()
         uses: actions/upload-artifact@v4
