@@ -51,3 +51,11 @@ python tools/run_blender.py --script benchmarks/vision.py --output artifacts/vis
 ```
 
 `engine.vision` fits orthographic cameras to evaluated world-space mesh bounds and measures actual transparent RGBA renders: foreground coverage, borders, alpha bounding boxes, luminance and silhouette intersection-over-union. The suite compares a rendered sphere to an analytical reference, introduces clipping, verifies camera repair, detects empty and near-black subjects, and renders four views of an organic sculpture in portrait and landscape formats. See `skills/visual-review.md` for the review procedure. This is deterministic visual QA, not a semantic AI critic or artistic-quality score.
+
+## Articulated animation (Phase 5, initial subset)
+
+```sh
+python tools/run_blender.py --script benchmarks/animation.py --output artifacts/animation
+```
+
+`engine.skills.rigging` creates a two-link armature, solves planar analytical IK, supports a native Blender IK constraint, and builds a deformable sleeve with normalized vertex weights. `engine.motion` measures sampled speed, acceleration, endpoint contact drift and path length. The benchmark bakes 49 frames of root/FK motion, tests native IK, verifies skin endpoint tracking and subframe contact, rejects deliberate sliding and teleport defects, saves three renders and reloads the editable animation. See `skills/articulated-motion.md`. This is not yet a general character animator or full collision/contact solver.

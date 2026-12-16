@@ -64,6 +64,9 @@ jobs:
       - name: Run visual inspection benchmark
         if: success()
         run: python3 tools/run_blender.py --script benchmarks/vision.py --output artifacts/vision --timeout 900
+      - name: Run articulated animation benchmark
+        if: success()
+        run: python3 tools/run_blender.py --script benchmarks/animation.py --output artifacts/animation --timeout 900
       - name: Upload Blender evidence
         if: always()
         uses: actions/upload-artifact@v4
