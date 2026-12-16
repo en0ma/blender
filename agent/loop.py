@@ -124,6 +124,7 @@ def run(brief,planner,critic,references=(),*,motion=False,max_actions=8,
     last_images=[]
     feedback={}
     skills=(sessions.ROOT/"skills"/"agent-production.md").read_text()
+    skills+="\n\n"+(sessions.ROOT/"skills"/"artistic-realism.md").read_text()
     def persist(): sessions.write_json(path,journal)
     persist()
     try:
@@ -168,7 +169,7 @@ def run(brief,planner,critic,references=(),*,motion=False,max_actions=8,
                 continue
             review_prompt=json.dumps({"brief":brief,"motion_requested":motion,
                       "revision":rev,"inventory":inventory,"render_evidence":evidence,
-                      "technical_flags":flags},ensure_ascii=False)
+                      "technical_flags":flags,"artistic_standards":skills},ensure_ascii=False)
             critique=validate_critique(critic.complete(CRITIC,review_prompt,refs+images),motion)
             review={"revision":rev,"critique":critique,"score":score(critique),"flags":flags}
             entry["review"]=review
