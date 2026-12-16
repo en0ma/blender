@@ -25,3 +25,13 @@ GitHub Actions runs the benchmark in Blender 4.2 and 4.5 on Linux, CPU only. Eac
 - Optional GPU workers and specialist geometry/motion models.
 
 No AI keys or paid service credentials are required for the initial benchmark.
+
+## Advanced geometry (Phase 2)
+
+```sh
+python tools/run_blender.py --script benchmarks/geometry.py --output artifacts/geometry
+```
+
+The reusable `engine.geometry` module provides closed annular surfaces of revolution, parallel-transport tube sweeps, and non-destructive exact Boolean cuts. `engine.inspection` measures evaluated world-space mesh topology, connected components, finite coordinates, winding consistency, surface area and volume. The benchmark checks analytical volumes, validates evaluated meshes, rejects open and disconnected negative controls, and saves two inspection renders and a .blend file.
+
+Limitations: the lathe accepts simple positive-radius cross sections; sweep callers must avoid self-intersections and excessive curvature. The solid gate does not certify self-intersection freedom, artistic quality, animation quality or manufacturing tolerances. These are technical building blocks for later agent skills.
