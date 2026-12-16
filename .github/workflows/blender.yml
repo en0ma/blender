@@ -12,7 +12,7 @@ jobs:
   headless:
     name: Blender ${{ matrix.version }} CPU
     runs-on: ubuntu-24.04
-    timeout-minutes: 90
+    timeout-minutes: 110
     strategy:
       fail-fast: false
       matrix:
@@ -53,6 +53,23 @@ jobs:
           echo "$RUNNER_TEMP/blender" >> "$GITHUB_PATH"
       - name: Verify Blender
         run: blender --version
+      - name: Build runner artistic refinement
+        run: python3 tools/run_blender.py --script benchmarks/craftsmanship/runner_art.py --output artifacts/craftsmanship/runner_art --timeout 1500
+      - name: Encode runner art preview
+        run: |
+          if ! command -v ffmpeg >/dev/null 2>&1; then
+            sudo apt-get update
+            sudo apt-get install -y --no-install-recommends ffmpeg
+          fi
+          ffmpeg -hide_banner -loglevel error -y -framerate 24 -start_number 1 -i artifacts/craftsmanship/runner_art/frames/frame_%04d.png -c:v libx264 -pix_fmt yuv420p -movflags +faststart artifacts/craftsmanship/runner_art/animation.mp4
+      - name: Upload runner art evidence early
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: runner-art-${{ matrix.version }}
+          path: artifacts/craftsmanship/runner_art/
+          if-no-files-found: warn
+          retention-days: 14
       - name: Test native BVH motion retargeting
         run: python3 tools/run_blender.py --script benchmarks/mocap.py --output artifacts/mocap --timeout 300
       - name: Build ceramic bowl craftsmanship study

@@ -1,0 +1,7 @@
+# Runner visual review and art pass
+
+Baseline: CI run 49862584223, Blender 4.5 artifact 17030727311. Both baseline and refined renders were visually inspected. The revised slide is clearer, and hand/knee details improved, but the character still reads as a plastic mannequin. Fabric is pale and smooth, the visor looks like a protruding oval, separate knee and shoulder shapes look like lumps, and the studio has a distracting background band. No production approval.
+
+Third pass: preserve the existing authored jump/slide action and rig. Replace the visor/gasket and separate chin blob with a fitted wraparound shell; remove separate shoulder and knee blobs; tailor the continuous sleeve/trouser/torso surfaces including corrective keys; use a restrained procedural thread relief, dielectric cloth sheen, darker rubber and a controlled lighting/exposure setup. Render front, back, detail and action frames with the same portrait framing as the previous study where practical. This changes multiple artistic variables at once; the comparison is qualitative, not a controlled material experiment. The thread texture approximates weave, not actual woven geometry or chemistry simulation. No new real motion capture, complete anatomy or full-body collision certification in this art pass.
+
+The independent capture experiment remains separate. Inspect the real images and video before making a quality claim.
