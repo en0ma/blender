@@ -173,7 +173,9 @@ def local_polish(obj,name,weight,iterations,factor=.6):
     mod.vertex_group=group.name
     mod.factor=factor; mod.iterations=iterations
     bpy.ops.object.modifier_apply(modifier=mod.name)
-    obj.vertex_groups.remove(group)
+    # Applying a modifier can invalidate the original RNA group handle.
+    remaining=obj.vertex_groups.get(name)
+    if remaining is not None: obj.vertex_groups.remove(remaining)
 
 def make_body():
     pieces=[]

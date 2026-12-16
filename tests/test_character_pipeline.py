@@ -25,3 +25,33 @@ class PipelineRules(unittest.TestCase):
         self.assertIn("inventory_truncated",stage_flags("blockout",self.inv(self.mesh,truncated=True)))
         self.assertIn("missing_uv_mesh",stage_flags("retopology",{"objects":[self.mesh],"uv_mesh_count":0}))
         self.assertIn("no_mesh",stage_flags("blockout",self.inv()))
+
+class ApprovalRules(unittest.TestCase):
+    def test_explicit_approval_and_rejection(self):
+        import tempfile
+        from pathlib import Path
+        from unittest.mock import patch
+        from studio import sessions
+        from agent import character_pipeline as p
+        with tempfile.TemporaryDirectory() as temp:
+            root=Path(temp); folder=root/"character-pipeline"; folder.mkdir()
+            blend=root/"candidate.blend"; blend.write_bytes(b"scene")
+            report=root/"report.json"; report.write_text("{}")
+            pending={"stage":"blockout","revision":1,"scene_sha256":p.digest(blend),
+                     "report":str(report),"report_sha256":p.digest(report)}
+            initial={"stage_index":0,"pending":pending,"approved":[],"attempts":[],"last_approved_revision":0}
+            sessions.write_json(folder/"state.json",initial)
+            with patch.object(p,"directory",return_value=folder), patch.object(sessions,"enabled"), patch.object(sessions,"folder",return_value=root), patch.object(sessions,"state",return_value={"head":1}), patch.object(sessions,"snapshot",return_value=blend), patch.object(sessions,"checkout") as checkout:
+                with self.assertRaises(ValueError): p.decide("s",2,approve=True,reviewer="operator",notes="reviewed")
+                with self.assertRaises(ValueError): p.decide("s",1,approve=True,reviewer="",notes="reviewed")
+                rejected=p.decide("s",1,approve=False,reviewer="operator",notes="proportions need correction")
+                self.assertEqual(rejected["stage_index"],0)
+                checkout.assert_called_once_with("s",1,0)
+                sessions.write_json(folder/"state.json",initial)
+                blend.write_bytes(b"altered")
+                with self.assertRaises(ValueError): p.decide("s",1,approve=True,reviewer="operator",notes="reviewed")
+                blend.write_bytes(b"scene")
+                approved=p.decide("s",1,approve=True,reviewer="operator",notes="reviewed all required views")
+                self.assertEqual(approved["stage_index"],1)
+                self.assertEqual(approved["last_approved_revision"],1)
+                self.assertIsNone(approved["pending"])
