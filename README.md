@@ -35,3 +35,11 @@ python tools/run_blender.py --script benchmarks/geometry.py --output artifacts/g
 The reusable `engine.geometry` module provides closed annular surfaces of revolution, parallel-transport tube sweeps, and non-destructive exact Boolean cuts. `engine.inspection` measures evaluated world-space mesh topology, connected components, finite coordinates, winding consistency, surface area and volume. The benchmark checks analytical volumes, validates evaluated meshes, rejects open and disconnected negative controls, and saves two inspection renders and a .blend file.
 
 Limitations: the lathe accepts simple positive-radius cross sections; sweep callers must avoid self-intersections and excessive curvature. The solid gate does not certify self-intersection freedom, artistic quality, animation quality or manufacturing tolerances. These are technical building blocks for later agent skills.
+
+## Expert skills (Phase 3, initial subset)
+
+```sh
+python tools/run_blender.py --script benchmarks/skills.py --output artifacts/skills
+```
+
+The `engine.skills` package adds an editable organic loft with quad sidewalls, subdivision, packed UV side/cap islands, and a procedural ceramic PBR shader graph. `skills/organic-surface.md` documents the intended workflow and review gates for an agent or artist. The benchmark checks evaluated topology, UV bounds and degeneracy, connected shader paths, negative controls, editable file roundtrip, and three camera views. It does not prove UV overlap freedom, anatomy, general retopology or artistic quality. CI caches verified Blender release archives and retries HTTP failures.

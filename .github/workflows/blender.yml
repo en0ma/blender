@@ -25,6 +25,11 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+      - name: Cache Blender archive
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/blender-download
+          key: blender-linux-x64-${{ matrix.version }}-archive-v1
       - name: Install Blender
         shell: bash
         env:
@@ -34,12 +39,17 @@ jobs:
           set -euo pipefail
           base="https://download.blender.org/release/Blender${SERIES}"
           archive="blender-${VERSION}-linux-x64.tar.xz"
-          curl --fail --location --retry 3 "$base/$archive" -o "$RUNNER_TEMP/$archive"
-          curl --fail --location --retry 3 "$base/blender-${VERSION}.sha256" -o "$RUNNER_TEMP/checksums.txt"
-          cd "$RUNNER_TEMP"
-          grep -F "$archive" checksums.txt | sha256sum --check
-          mkdir -p blender
-          tar -xf "$archive" -C blender --strip-components=1
+          mkdir -p "$RUNNER_TEMP/blender-download"
+          cd "$RUNNER_TEMP/blender-download"
+          verify() { test -f "$archive" && test -f checksums.txt && grep -F "$archive" checksums.txt | sha256sum --check; }
+          if ! verify; then
+            rm -f "$archive" checksums.txt
+            curl --fail --location --retry 5 --retry-all-errors --connect-timeout 20 --max-time 300 "$base/$archive" -o "$archive"
+            curl --fail --location --retry 5 --retry-all-errors --connect-timeout 20 --max-time 90 "$base/blender-${VERSION}.sha256" -o checksums.txt
+            verify
+          fi
+          mkdir -p "$RUNNER_TEMP/blender"
+          tar -xf "$archive" -C "$RUNNER_TEMP/blender" --strip-components=1
           echo "$RUNNER_TEMP/blender" >> "$GITHUB_PATH"
       - name: Verify Blender
         run: blender --version
@@ -48,6 +58,9 @@ jobs:
       - name: Run advanced geometry benchmark
         if: success()
         run: python3 tools/run_blender.py --script benchmarks/geometry.py --output artifacts/geometry --timeout 900
+      - name: Run expert skills benchmark
+        if: success()
+        run: python3 tools/run_blender.py --script benchmarks/skills.py --output artifacts/skills --timeout 900
       - name: Upload Blender evidence
         if: always()
         uses: actions/upload-artifact@v4
