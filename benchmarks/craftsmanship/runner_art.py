@@ -259,12 +259,13 @@ def main():
     check("rendered_full_motion",len(list((OUT/"frames").glob("frame_*.png")))==73)
     report["render_checks"]={k:v for k,v in artist.report["checks"].items() if k.endswith(".png")}
 
-try:
-    main()
-    report["passed"]=True
-except Exception:
-    report["passed"]=False
-    report["error"]=traceback.format_exc()
-    raise
-finally:
-    (OUT/"report.json").write_text(json.dumps(report,indent=2)+"\n")
+if __name__=="__main__":
+    try:
+        main()
+        report["passed"]=True
+    except Exception:
+        report["passed"]=False
+        report["error"]=traceback.format_exc()
+        raise
+    finally:
+        (OUT/"report.json").write_text(json.dumps(report,indent=2)+"\n")

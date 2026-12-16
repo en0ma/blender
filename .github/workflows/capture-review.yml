@@ -1,0 +1,81 @@
+name: Capture orientation review
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'benchmarks/craftsmanship/runner_capture_oriented.py'
+      - 'benchmarks/craftsmanship/runner_art.py'
+      - '.github/workflows/capture-review.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  capture:
+    name: Oriented capture Blender ${{ matrix.version }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - version: "4.2.0"
+            series: "4.2"
+          - version: "4.5.0"
+            series: "4.5"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Cache Blender archive
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/blender-download
+          key: blender-linux-x64-${{ matrix.version }}-archive-v1
+      - name: Install Blender
+        shell: bash
+        env:
+          VERSION: ${{ matrix.version }}
+          SERIES: ${{ matrix.series }}
+        run: |
+          set -euo pipefail
+          base="https://download.blender.org/release/Blender${SERIES}"
+          archive="blender-${VERSION}-linux-x64.tar.xz"
+          mkdir -p "$RUNNER_TEMP/blender-download"
+          cd "$RUNNER_TEMP/blender-download"
+          verify() { test -f "$archive" && test -f checksums.txt && grep -F "$archive" checksums.txt | sha256sum --check; }
+          if ! verify; then
+            rm -f "$archive" checksums.txt
+            curl --fail --location --retry 5 --retry-all-errors --connect-timeout 20 --max-time 300 "$base/$archive" -o "$archive"
+            curl --fail --location --retry 5 --retry-all-errors --connect-timeout 20 --max-time 90 "$base/blender-${VERSION}.sha256" -o checksums.txt
+            verify
+          fi
+          mkdir -p "$RUNNER_TEMP/blender"
+          tar -xf "$archive" -C "$RUNNER_TEMP/blender" --strip-components=1
+          echo "$RUNNER_TEMP/blender" >> "$GITHUB_PATH"
+      - name: Verify Blender
+        run: blender --version
+      - name: Fetch pinned capture
+        run: |
+          curl --fail --location --retry 3 --max-time 90 https://raw.githubusercontent.com/una-dinosauria/cmu-mocap/09a07f54f3bbb58797325f009282d0b2048a2871/data/127/127_21.bvh -o "$RUNNER_TEMP/127_21.bvh"
+          test "$(git hash-object "$RUNNER_TEMP/127_21.bvh")" = abc5b3c0efbb8468dd521f19635cafa82a19078d
+      - name: Render oriented capture
+        run: |
+          export BLENDER_CAPTURE_BVH="$RUNNER_TEMP/127_21.bvh"
+          python3 tools/run_blender.py --script benchmarks/craftsmanship/runner_capture_oriented.py --output artifacts/capture_oriented --timeout 1200
+      - name: Encode video
+        run: |
+          if ! command -v ffmpeg >/dev/null 2>&1; then
+            sudo apt-get update
+            sudo apt-get install -y --no-install-recommends ffmpeg
+          fi
+          ffmpeg -hide_banner -loglevel error -y -framerate 24 -start_number 1 -i artifacts/capture_oriented/frames/frame_%04d.png -c:v libx264 -pix_fmt yuv420p -movflags +faststart artifacts/capture_oriented/animation.mp4
+      - name: Upload evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: oriented-capture-${{ matrix.version }}
+          path: artifacts/capture_oriented/
+          if-no-files-found: warn
+          retention-days: 14
