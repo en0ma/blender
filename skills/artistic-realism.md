@@ -11,3 +11,5 @@ For every asset:
 - Keep a baseline and refine the same asset. Record visible defects, targeted edits and before/after evidence, including unfavorable comparisons. Technical gates are minimum requirements, not artistic acceptance.
 
 Aesthetic and scientific evaluation are complementary: numerical checks cannot certify art, and a pleasing render cannot establish physical accuracy. Require human review for production approval.
+
+For compatible BVH files, see skills/mocap-retargeting.md. Validate source provenance and rest alignment before applying motion; retain the authored action and review actual capture-derived movement separately.

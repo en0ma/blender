@@ -53,6 +53,8 @@ jobs:
           echo "$RUNNER_TEMP/blender" >> "$GITHUB_PATH"
       - name: Verify Blender
         run: blender --version
+      - name: Test native BVH motion retargeting
+        run: python3 tools/run_blender.py --script benchmarks/mocap.py --output artifacts/mocap --timeout 300
       - name: Build ceramic bowl craftsmanship study
         run: python3 tools/run_blender.py --script benchmarks/craftsmanship/bowl.py --output artifacts/craftsmanship/bowl --timeout 900
       - name: Encode bowl animation preview
