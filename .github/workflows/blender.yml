@@ -61,6 +61,9 @@ jobs:
       - name: Run expert skills benchmark
         if: success()
         run: python3 tools/run_blender.py --script benchmarks/skills.py --output artifacts/skills --timeout 900
+      - name: Run visual inspection benchmark
+        if: success()
+        run: python3 tools/run_blender.py --script benchmarks/vision.py --output artifacts/vision --timeout 900
       - name: Upload Blender evidence
         if: always()
         uses: actions/upload-artifact@v4

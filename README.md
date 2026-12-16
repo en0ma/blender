@@ -43,3 +43,11 @@ python tools/run_blender.py --script benchmarks/skills.py --output artifacts/ski
 ```
 
 The `engine.skills` package adds an editable organic loft with quad sidewalls, subdivision, packed UV side/cap islands, and a procedural ceramic PBR shader graph. `skills/organic-surface.md` documents the intended workflow and review gates for an agent or artist. The benchmark checks evaluated topology, UV bounds and degeneracy, connected shader paths, negative controls, editable file roundtrip, and three camera views. It does not prove UV overlap freedom, anatomy, general retopology or artistic quality. CI caches verified Blender release archives and retries HTTP failures.
+
+## Visual inspection (Phase 4, deterministic foundation)
+
+```sh
+python tools/run_blender.py --script benchmarks/vision.py --output artifacts/vision
+```
+
+`engine.vision` fits orthographic cameras to evaluated world-space mesh bounds and measures actual transparent RGBA renders: foreground coverage, borders, alpha bounding boxes, luminance and silhouette intersection-over-union. The suite compares a rendered sphere to an analytical reference, introduces clipping, verifies camera repair, detects empty and near-black subjects, and renders four views of an organic sculpture in portrait and landscape formats. See `skills/visual-review.md` for the review procedure. This is deterministic visual QA, not a semantic AI critic or artistic-quality score.
