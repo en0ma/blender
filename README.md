@@ -1,5 +1,27 @@
 # Blender Production Engine
 
-An AI-ready headless Blender execution and quality-validation foundation. The initial scope is deterministic Blender integration testing, not autonomous artistic generation.
+A code-first foundation for an AI-driven 3D production pipeline using real headless Blender. This first milestone is a deterministic execution and technical-quality harness, not a trained model or a complete autonomous artist.
 
-See the CI workflow and production pipeline documentation as they are added.
+## Run locally
+
+Install Blender 4.5 LTS (or 4.2 LTS) and Python 3.10+. From the repository root:
+
+```sh
+python tools/run_blender.py --blender blender --script benchmarks/production.py --output artifacts
+```
+
+The runner launches a fresh Blender process with factory settings, disables automatic script loading, propagates Python failures, imposes a timeout and captures the log. Only execute trusted scripts: arbitrary bpy/Python is not a sandbox.
+
+## Tests and evidence
+
+GitHub Actions runs the benchmark in Blender 4.2 and 4.5 on Linux, CPU only. Each run uploads a log, JSON quality report, editable .blend file and three PNG frames. Checks cover manifold gear geometry, dimensional accuracy, shader nodes, Geometry Nodes evaluation, armature deformation, mechanical keyframes and actual Cycles rendering. The report measures technical correctness, not artistic quality.
+
+## Next milestones
+
+- Scene inspection API and controlled MCP adapter over the runner.
+- Reusable modeling, UV, material, rigging and animation skills.
+- Reference-driven multi-view critique and iterative repairs.
+- More difficult benchmarks: human topology, cloth, contact motion, scene assembly and temporal consistency.
+- Optional GPU workers and specialist geometry/motion models.
+
+No AI keys or paid service credentials are required for the initial benchmark.

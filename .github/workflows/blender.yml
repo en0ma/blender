@@ -1,0 +1,55 @@
+name: Blender integration
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  headless:
+    name: Blender ${{ matrix.version }} CPU
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - version: "4.2.0"
+            series: "4.2"
+          - version: "4.5.0"
+            series: "4.5"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Install Blender
+        shell: bash
+        env:
+          VERSION: ${{ matrix.version }}
+          SERIES: ${{ matrix.series }}
+        run: |
+          set -euo pipefail
+          base="https://download.blender.org/release/Blender${SERIES}"
+          archive="blender-${VERSION}-linux-x64.tar.xz"
+          curl --fail --location --retry 3 "$base/$archive" -o "$RUNNER_TEMP/$archive"
+          curl --fail --location --retry 3 "$base/blender-${VERSION}.sha256" -o "$RUNNER_TEMP/checksums.txt"
+          cd "$RUNNER_TEMP"
+          grep -F "$archive" checksums.txt | sha256sum --check
+          mkdir -p blender
+          tar -xf "$archive" -C blender --strip-components=1
+          echo "$RUNNER_TEMP/blender" >> "$GITHUB_PATH"
+      - name: Verify Blender
+        run: blender --version
+      - name: Run production benchmark
+        run: python3 tools/run_blender.py --script benchmarks/production.py --output artifacts --timeout 900
+      - name: Upload Blender evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: blender-${{ matrix.version }}-evidence
+          path: artifacts/
+          if-no-files-found: warn
+          retention-days: 14
