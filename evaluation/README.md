@@ -1,0 +1,13 @@
+# Live model evaluation
+
+Do not mistake automated technical gates or scripted critic responses for production quality. The first live trial targets an articulated architectural lamp; this is a challenging but bounded mechanical/product-design brief. Provide a licensed or self-created reference PNG/JPEG under references/ when possible. No external reference has been selected yet.
+
+Record provider and planner/critic model IDs, exact brief and reference hashes, action count, API cost if available, elapsed time, initial and final revision images, failed attempts, and the editable final scene. Review the same camera angles and presentation conditions. Evaluate first and final revisions independently and blind where possible. Have at least two experienced artists assess brief fidelity, silhouette, surface quality, materials, lighting, editability and (when relevant) animation. Do not use model self-scores as the primary outcome. Record disagreements and regressions. A candidate is not a certified production asset.
+
+Baseline review from Blender 4.5 CI run 49823320156: the car is recognizable but toy-like, with protruding wheels, a simplistic canopy and blocky trim. The robot has a readable silhouette but sparse joint/mechanical details. The organic sculpture has a smooth silhouette but limited variation. The scripted agent uses a sphere/ellipsoid, and its scores (6, 3, 9) were predetermined; they cannot measure model capability. Source: https://github.com/en0ma/blender/actions/runs/49823320156 .
+
+## Run
+
+Set the repository Actions secret BLENDER_AGENT_API_KEY, optionally set repository variable BLENDER_AGENT_ENDPOINT to the trusted provider's chat-completions endpoint, then manually dispatch Live multimodal evaluation on main. Enter a compatible model ID and optional separate critic, brief and reference filename. The workflow runs an isolation smoke test before starting a paid live experiment. Generated code runs inside a restricted Docker worker without network, host credentials, or writable scene history. The container is not an absolute security boundary. Do not use secrets or sensitive reference files in generated scenes or prompts; the provider receives the reference and rendered images and workflow artifacts may be accessible to repository users. No API spend occurs on push. The action budget is a count cap, not a monetary cap; set limits with the provider. The live workflow is not yet verified against a live provider.
+
+Collect results from the live-model-evidence artifact. Compare actual images and retain a written human assessment. If no reference is available, explicitly label the run text-only.

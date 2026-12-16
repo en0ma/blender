@@ -1,0 +1,100 @@
+name: Live multimodal evaluation
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'docker/studio/**'
+      - '.dockerignore'
+      - 'tools/studio_docker_blender.py'
+      - 'tests/isolated_studio_smoke.py'
+      - '.github/workflows/live-agent.yml'
+  workflow_dispatch:
+    inputs:
+      model:
+        description: Multimodal chat-completions model ID
+        required: true
+        type: string
+      critic_model:
+        description: Optional separate critic model ID
+        required: false
+        type: string
+      brief:
+        description: Open-ended evaluation brief
+        required: true
+        default: "Design an elegant adjustable architectural desk lamp with brushed brass, opal glass, engineered pivot joints, coherent proportions and convincing studio lighting. Produce editable geometry."
+        type: string
+      reference:
+        description: Optional PNG or JPEG under evaluation/references/ in the trusted main checkout
+        required: false
+        type: string
+      max_actions:
+        description: Maximum planner actions (1–8)
+        required: true
+        default: '5'
+        type: string
+      motion:
+        description: Evaluate sampled animation poses
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+
+jobs:
+  isolation:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Build restricted worker image
+        run: docker build -f docker/studio/Dockerfile -t blender-studio-worker:4.5.0 .
+      - name: Exercise restricted worker
+        env:
+          BLENDER_STUDIO_WORKSPACE: ${{ runner.temp }}/studio-isolation
+        run: |
+          export BLENDER_EXECUTABLE="$GITHUB_WORKSPACE/tools/studio_docker_blender.py"
+          python3 tests/isolated_studio_smoke.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: isolation-evidence
+          path: ${{ runner.temp }}/studio-isolation
+          if-no-files-found: warn
+          retention-days: 7
+  live:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+    needs: isolation
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Build restricted worker image
+        run: docker build -f docker/studio/Dockerfile -t blender-studio-worker:4.5.0 .
+      - name: Run real model evaluation
+        env:
+          BLENDER_AGENT_API_KEY: ${{ secrets.BLENDER_AGENT_API_KEY }}
+          BLENDER_AGENT_ENDPOINT: ${{ vars.BLENDER_AGENT_ENDPOINT }}
+          BLENDER_TRUSTED_CODE: '1'
+          BLENDER_AGENT_ALLOW_GENERATED_CODE: '1'
+          BLENDER_STUDIO_WORKSPACE: ${{ runner.temp }}/live-studio
+          MODEL: ${{ inputs.model }}
+          CRITIC_MODEL: ${{ inputs.critic_model }}
+          BRIEF: ${{ inputs.brief }}
+          REFERENCE: ${{ inputs.reference }}
+          MAX_ACTIONS: ${{ inputs.max_actions }}
+          MOTION: ${{ inputs.motion }}
+        run: |
+          export BLENDER_EXECUTABLE="$GITHUB_WORKSPACE/tools/studio_docker_blender.py"
+          python3 tools/run_live_evaluation.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: live-model-evidence
+          path: ${{ runner.temp }}/live-studio
+          if-no-files-found: warn
+          retention-days: 7

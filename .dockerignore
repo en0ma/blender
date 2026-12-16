@@ -1,0 +1,9 @@
+**
+!engine/
+!engine/**
+!studio/
+!studio/**
+!docker/
+!docker/studio/
+!docker/studio/Dockerfile
+**/__pycache__/

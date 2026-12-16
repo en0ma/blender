@@ -130,3 +130,9 @@ python -m agent.cli "An elegant sculptural desk lamp, brushed brass and opal gla
 ```
 
 Set BLENDER_AGENT_ENDPOINT to a compatible multimodal chat-completions URL if not using the default OpenAI endpoint. Choose models that support images and JSON-object output; --critic-model selects a separate reviewer. The CLI writes an agent-report.json with scores, evidence, decisions, failed attempts and selected .blend path. A candidate_for_human_review result is not a production-quality certification; budget_exhausted retains the best available reviewed revision. The normal CI uses scripted providers and real Blender, not a paid model. No live model quality evaluation has been performed by this implementation.
+
+## Controlled live model evaluation
+
+See [evaluation/README.md](evaluation/README.md) for the visual baseline audit and evaluation protocol. The separate manual [Live multimodal evaluation workflow](.github/workflows/live-agent.yml) requires a repository API secret and a compatible model ID. It runs generated bpy code inside a restricted network-disabled Docker worker, with only the active attempt writable and the revision directory mounted read-only. No paid model calls are triggered on push. The initial isolation regression tests Blender rendering, no external network, read-only revisions and missing credentials inside the worker. This is defense in depth, not a hardened multi-tenant sandbox.
+
+The baseline CI images were visually inspected and are not considered professional quality. A live model run and independent artistic evaluation are still required.
