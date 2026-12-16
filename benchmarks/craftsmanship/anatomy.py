@@ -23,9 +23,14 @@ report={"design":"Original adult athletic human clay study, A-pose",
         "units":"metres","visual_approval":"pending human visual review","checks":{}}
 def check(name,ok,**data):
     report["checks"][name]=dict(passed=bool(ok),**data)
-    if not ok: raise AssertionError(name)
+    # Preserve visual evidence even if an anatomical quality gate fails.
+    # Rendering errors still raise immediately in Blender.
 
 def gauss(x,s): return math.exp(-.5*(x/s)**2)
+
+class HorizontalProfile(list):
+    """Cross sections explicitly measured in horizontal anatomical planes."""
+
 
 def rings(name,sections,detail=None,sides=64):
     """Variable cross-section sculpt, continuous asymmetric surface.
@@ -34,6 +39,7 @@ def rings(name,sections,detail=None,sides=64):
     Use a stable frame from the local tangent and global anterior axis.
     Interpolate authored profiles densely to preserve shaped transitions.
     """
+    horizontal=isinstance(sections,HorizontalProfile)
     sections=[(Vector(c),w,f,b) for c,w,f,b in sections]
     dense=[]
     # Catmull-Rom interpolation of measured landmarks, with end duplication.
@@ -48,10 +54,14 @@ def rings(name,sections,detail=None,sides=64):
     dense.append(sections[-1])
     verts=[]
     for i,(center,w,front,back) in enumerate(dense):
-        tangent=(dense[min(i+1,len(dense)-1)][0]-dense[max(i-1,0)][0]).normalized()
-        forward=Vector((0,-1,0))
-        forward=(forward-tangent*forward.dot(tangent)).normalized()
-        lateral=forward.cross(tangent).normalized()
+        if horizontal:
+            forward=Vector((0,-1,0))
+            lateral=Vector((1,0,0))
+        else:
+            tangent=(dense[min(i+1,len(dense)-1)][0]-dense[max(i-1,0)][0]).normalized()
+            forward=Vector((0,-1,0))
+            forward=(forward-tangent*forward.dot(tangent)).normalized()
+            lateral=forward.cross(tangent).normalized()
         for j in range(sides):
             a=2*math.pi*j/sides
             cs,sn=math.cos(a),math.sin(a)
@@ -71,7 +81,7 @@ def rings(name,sections,detail=None,sides=64):
     return mesh_object(name,verts,faces)
 
 def zsections(values):
-    return [((x,y,z),w,f,b) for z,x,y,w,f,b in values]
+    return HorizontalProfile([((x,y,z),w,f,b) for z,x,y,w,f,b in values])
 
 def ellipsoid(name,center,radii,segments=40):
     bpy.ops.mesh.primitive_uv_sphere_add(segments=segments,ring_count=24,location=center)
@@ -319,7 +329,7 @@ def main():
     bounds=[body.matrix_world@v.co for v in body.data.vertices]
     low=min(v.z for v in bounds);high=max(v.z for v in bounds)
     span=max(v.x for v in bounds)-min(v.x for v in bounds)
-    check("human_scale",1.77<high-low<1.86 and 1.0<span<1.4,
+    check("human_scale",1.79<high-low<1.84 and 1.0<span<1.4 and -.003<low<.020,
           height_m=high-low,arm_span_a_pose_m=span,lowest_m=low)
     garment=study_garment()
     g=inspect_mesh(garment)
@@ -331,7 +341,8 @@ def main():
         o=ellipsoid("Orbital study "+str(sign),(sign*.039,-.064,1.690),(.019,.013,.014))
         o.data.materials.append(eye_mat)
         for p in o.data.polygons:p.use_smooth=True
-    bpy.ops.mesh.primitive_plane_add(size=200,location=(0,0,low-.001))
+    # Keep the floor at the designed sole level, not at an erroneous mesh extremum.
+    bpy.ops.mesh.primitive_plane_add(size=200,location=(0,0,.010))
     bpy.context.object.data.materials.append(material("Studio floor",(.105,.113,.12),.8))
     scene.world=bpy.data.worlds.new("Neutral ambient")
     scene.world.use_nodes=True
@@ -370,6 +381,8 @@ def main():
 
 try:
     main()
+    failures=[name for name,entry in report["checks"].items() if not entry["passed"]]
+    if failures: raise AssertionError("Failed checks: "+", ".join(failures))
     report["passed"]=True
 except Exception:
     report["passed"]=False
