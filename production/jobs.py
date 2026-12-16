@@ -68,8 +68,9 @@ def run_job(spec):
     checks=report.get("checks",{})
     expected={"geometry","material",*("view_"+v for v in s["views"])}
     if s["turntable"]: expected.add("turntable")
-    if s["skill"]=="industrial_robot":
-        expected.update({"articulated_motion","motion_view_1","motion_view_31","motion_view_61"})
+    if s["skill"] in ("industrial_robot","concept_car"):
+        expected.update({"motion_view_1","motion_view_31","motion_view_61"})
+        expected.update({"articulated_motion"} if s["skill"]=="industrial_robot" else {"vehicle_dimensions","vehicle_motion"})
         required.extend(["motion_001.png","motion_031.png","motion_061.png"])
     if (code==0 and report.get("passed") is True and expected<=set(checks)
             and all(c.get("passed") is True for c in checks.values())

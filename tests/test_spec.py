@@ -23,6 +23,14 @@ class SpecTests(unittest.TestCase):
             normalize({"skill":"industrial_robot","turntable":True})
         with self.assertRaises(ValueError):
             normalize({"skill":"industrial_robot","parameters":{"scale":5}})
+    def test_car(self):
+        s=normalize({"skill":"concept_car"})
+        self.assertIn("animate_vehicle_roll",plan(s)["steps"])
+        for spec in ({"skill":"concept_car","turntable":True},
+                     {"skill":"concept_car","parameters":{"paint_red":1.5}},
+                     {"skill":"concept_car","parameters":{"scale":.1}}):
+            with self.assertRaises(ValueError):
+                normalize(spec)
     def test_paths(self):
         with self.assertRaises(ValueError):
             job_path("../../secret")

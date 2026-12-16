@@ -15,6 +15,7 @@ from engine.inspection import inspect_mesh,solid_pass
 from engine.skills.surfaces import organic_loft,inspect_uv
 from engine.skills.materials import ceramic,inspect_material
 from engine.skills.robot import build_robot,animate_robot,inspect_robot
+from engine.skills.automotive import build_car,inspect_car,animate_car
 from engine.vision import frame_camera,render_inspection,visual_gate
 
 OUT=Path(os.environ["BLENDER_JOB_OUTPUT"])
@@ -56,6 +57,7 @@ def main():
     bpy.ops.wm.read_factory_settings(use_empty=True)
     scene=bpy.context.scene
     robot=s["skill"]=="industrial_robot"
+    car=s["skill"]=="concept_car"
     if robot:
         asset=build_robot(**s["parameters"])
         scene.frame_set(1)
@@ -70,6 +72,21 @@ def main():
         check("material",all(m["material"] for m in parts.values()),part_count=len(parts))
         objects=[o for o in asset["parts"] if not o.hide_render]
         obj=None
+    elif car:
+        asset=build_car(**s["parameters"])
+        scene.frame_set(1)
+        m=inspect_car(asset)
+        check("geometry",len(m["parts"])>=45 and all(p["solid"] for p in m["parts"].values())
+              and m["wheel_arch_modifiers"]==4 and m["removed_volume"]>.01 and m["body_quad_faces"]>100,**m)
+        check("material",all(p["material"] for p in m["parts"].values()))
+        check("vehicle_dimensions",m["dimensions_pass"] and m["wheel_count"]==4,
+              wheelbase=m["wheelbase"],track=m["track"],ground_error=m["ground_error"])
+        motion=animate_car(asset,scene)
+        check("vehicle_motion",not motion["defects"] and motion["max_rolling_error"]<1e-5
+              and abs(motion["travel"]-1.2*asset["scale"])<1e-5,**motion)
+        scene.frame_set(1)
+        objects=asset["parts"]
+        obj=None
     else:
         obj=build(s)
         objects=[obj]
@@ -83,8 +100,8 @@ def main():
         scene.frame_set(1)
     bpy.ops.object.camera_add()
     camera=bpy.context.object
-    size=2*s["parameters"]["scale"] if robot else max(s["parameters"]["radius"],s["parameters"]["height"],1)
-    target=Vector((0,0,1.4*s["parameters"]["scale"] if robot else s["parameters"]["height"]/2))
+    size=3*s["parameters"]["scale"] if car else 2*s["parameters"]["scale"] if robot else max(s["parameters"]["radius"],s["parameters"]["height"],1)
+    target=Vector((0,0, .7*s["parameters"]["scale"] if car else 1.4*s["parameters"]["scale"] if robot else s["parameters"]["height"]/2))
     for relative,energy in (((-2,-3,3),750),((2,1,3),950),((0,3,2),650)):
         bpy.ops.object.light_add(type="AREA",location=target+Vector(relative)*size)
         light=bpy.context.object
@@ -114,6 +131,17 @@ def main():
             report["repairs"].append({"view":view,"initial_defects":defects,"action":"wider_camera"})
             defects=visual_gate(m)
         check("view_"+view,not defects,defects=defects,**m)
+    if car:
+        # Frame all three poses in one fixed inspection camera using temporary bounds.
+        # Motion is only a translation, so a widened middle-frame fit is sufficient.
+        scene.frame_set(31)
+        frame_camera(scene,camera,objects,(4,-6,2.5),margin=.25)
+        for f in (1,31,61):
+            scene.frame_set(f)
+            m,_=render_inspection(scene,OUT/f"motion_{f:03d}.png")
+            defects=visual_gate(m)
+            check(f"motion_view_{f}",not defects,defects=defects,**m)
+        scene.frame_set(1)
     if robot:
         # Fix one camera across the three animation frames so the motion is legible.
         scene.frame_set(31)

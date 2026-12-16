@@ -1,0 +1,15 @@
+{
+  "skill": "concept_car",
+  "parameters": {
+    "scale": 1,
+    "paint_red": 0.12,
+    "paint_green": 0.32,
+    "paint_blue": 0.75
+  },
+  "views": [
+    "front",
+    "right",
+    "three_quarter"
+  ],
+  "resolution": 384
+}

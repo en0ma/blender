@@ -87,3 +87,11 @@ python -m production.cli examples/robot.json
 ```
 
 The industrial_robot recipe builds a stylized multi-part articulated robot with procedural housings, rigid bone attachments, metal and enamel materials, an editable 61-frame animation, and a tool center validation marker. The job checks per-component topology, material assignment, endpoint accuracy, marker alignment, bone length and contact drift. It writes three motion frames in addition to requested inspection views. CI exercises this recipe through a real MCP client, including preview retrieval. See skills/industrial-robot.md. It is not a general six-axis industrial manipulator, collision simulation or measured artistic-quality benchmark.
+
+## Automotive concept (Phase 8)
+
+```sh
+python -m production.cli examples/car.json
+```
+
+The concept_car recipe creates a continuous subdivided coupe body, four editable Boolean wheel arches, a separate tinted canopy, four detailed wheel assemblies, layered trim and lighting details. It validates evaluated per-part solids, body volume removed by the cuts, axle dimensions, wheel-center height, 61-frame travel and rolling consistency. CI requests the recipe through MCP and retrieves a preview. The editable scene and six PNG previews are produced for the example. See skills/automotive.md for workflow and limits. This is a stylized concept, not a photorealistic or engineering-certified car.
