@@ -1,0 +1,14 @@
+{
+  "skill": "annular_part",
+  "parameters": {
+    "radius": 1.2,
+    "height": 0.6,
+    "bore_ratio": 0.45
+  },
+  "views": [
+    "front",
+    "three_quarter"
+  ],
+  "resolution": 256,
+  "turntable": true
+}

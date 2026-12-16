@@ -12,7 +12,7 @@ jobs:
   headless:
     name: Blender ${{ matrix.version }} CPU
     runs-on: ubuntu-24.04
-    timeout-minutes: 25
+    timeout-minutes: 35
     strategy:
       fail-fast: false
       matrix:
@@ -67,6 +67,20 @@ jobs:
       - name: Run articulated animation benchmark
         if: success()
         run: python3 tools/run_blender.py --script benchmarks/animation.py --output artifacts/animation --timeout 900
+      - name: Install MCP SDK
+        run: |
+          python3 -m venv "$RUNNER_TEMP/mcp-venv"
+          "$RUNNER_TEMP/mcp-venv/bin/python" -m pip install -r requirements-mcp.txt
+      - name: Validate production specifications
+        run: python3 -m unittest discover -s tests -p 'test_*.py'
+      - name: Run structured production job
+        env:
+          BLENDER_WORKSPACE: ${{ github.workspace }}/artifacts/jobs
+        run: python3 -m production.cli examples/annular.json
+      - name: Test real MCP protocol and Blender production
+        env:
+          BLENDER_WORKSPACE: ${{ github.workspace }}/artifacts/jobs
+        run: '"$RUNNER_TEMP/mcp-venv/bin/python" tests/mcp_smoke.py'
       - name: Upload Blender evidence
         if: always()
         uses: actions/upload-artifact@v4

@@ -1,0 +1,15 @@
+{
+  "skill": "organic_sculpture",
+  "parameters": {
+    "radius": 0.7,
+    "height": 2.4,
+    "twist": 1.2,
+    "lobes": 5
+  },
+  "views": [
+    "front",
+    "right",
+    "three_quarter"
+  ],
+  "resolution": 256
+}

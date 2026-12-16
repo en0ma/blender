@@ -1,0 +1,3 @@
+# Blender production agent instructions
+
+Use the production catalog and structured job specifications for supported recipes. For new skills, read the relevant files under skills/ and extend the Python modules with a reproducible positive and negative regression test in Blender. Do not claim artistic quality from a technical gate. Review actual preview images and report metrics; retain rejected attempts. Never execute untrusted arbitrary scripts. The MCP server is local stdio only, with bounded recipe parameters, no generic filesystem or Python execution tool. Do not expose it publicly without an authenticated, isolated worker architecture. Do not commit generated artifacts or credentials.

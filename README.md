@@ -59,3 +59,23 @@ python tools/run_blender.py --script benchmarks/animation.py --output artifacts/
 ```
 
 `engine.skills.rigging` creates a two-link armature, solves planar analytical IK, supports a native Blender IK constraint, and builds a deformable sleeve with normalized vertex weights. `engine.motion` measures sampled speed, acceleration, endpoint contact drift and path length. The benchmark bakes 49 frames of root/FK motion, tests native IK, verifies skin endpoint tracking and subframe contact, rejects deliberate sliding and teleport defects, saves three renders and reloads the editable animation. See `skills/articulated-motion.md`. This is not yet a general character animator or full collision/contact solver.
+
+## Production orchestration and MCP (Phase 6, initial subset)
+
+From the repository root, with Blender on PATH:
+
+```sh
+python -m production.cli examples/annular.json --plan-only
+python -m production.cli examples/annular.json
+python -m venv .venv
+.venv/bin/python -m pip install -r requirements-mcp.txt
+.venv/bin/python -m production.mcp_server
+```
+
+The local stdio MCP server exposes five tools: list_skills, plan_production, execute_production, inspect_job, view_preview. Example client config (replace paths):
+
+```json
+{"mcpServers":{"blender-production":{"command":"/absolute/path/blender/.venv/bin/python","args":["-m","production.mcp_server"],"cwd":"/absolute/path/blender","env":{"BLENDER_EXECUTABLE":"/absolute/path/to/blender"}}}}
+```
+
+If your client does not support cwd, set PYTHONPATH to the absolute repository root instead. Configure BLENDER_WORKSPACE to override the local artifacts/jobs location. Allow up to 360 seconds for synchronous tool calls. No cloud credentials needed. Jobs use unique directories, bounded inputs, a 300-second process timeout, quality reports, preview images, SHA-256 artifact hashes and explicit acceptance. A narrow camera repair is allowed once. The real stdio client regression executes a Blender job and reads its preview. The initial catalog supports annular parts and organic sculptures, with optional basic turntable keyframes. The planner is deterministic; an external AI client must interpret prompts, select recipes and judge previews. No autonomous LLM loop, arbitrary Python MCP tool, semantic vision model, remote service or general animation recipe is exposed yet. This is not an OS sandbox.
