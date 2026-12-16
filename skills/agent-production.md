@@ -10,4 +10,4 @@ Do not treat the recipe catalog as a capability ceiling. Trusted Studio permits 
 6. Retain revision history and failed attempts. Roll back if an edit reduces quality. Technical and artistic gates are separate.
 7. Require a human or capable multimodal model to review actual renders and animation. Never claim production readiness from CI, silhouette coverage or manifold checks alone.
 
-The studio does not currently include its own LLM, image-to-3D model, motion model, licensed asset library, or professional artistic evaluator. An external agent must supply reasoning. Arbitrary code is local trusted execution, not sandboxed; never run untrusted generated code on a privileged host.
+The studio can now be driven by the experimental agent/ loop using an external multimodal LLM. It does not currently include its own trained LLM, image-to-3D model, motion model, licensed asset library, or professional artistic evaluator. An external agent must supply reasoning. Arbitrary code is local trusted execution, not sandboxed; never run untrusted generated code on a privileged host.

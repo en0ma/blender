@@ -85,6 +85,10 @@ jobs:
         env:
           BLENDER_STUDIO_WORKSPACE: ${{ github.workspace }}/artifacts/studio
         run: '"$RUNNER_TEMP/mcp-venv/bin/python" tests/studio_smoke.py'
+      - name: Test autonomous loop with scripted providers
+        env:
+          BLENDER_STUDIO_WORKSPACE: ${{ github.workspace }}/artifacts/studio
+        run: python3 tests/agent_smoke.py
       - name: Upload Blender evidence
         if: always()
         uses: actions/upload-artifact@v4

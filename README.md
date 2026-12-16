@@ -115,3 +115,18 @@ MCP client configuration (replace paths):
 Tools: create_scene, scene_history, execute_bpy, inspect_scene, discover_api, render_scene, view_render, checkout_revision. Use current revision as an optimistic concurrency precondition. A successful edit writes a new .blend snapshot; failed edits leave the head unchanged under normal trusted operation. Checkout retains later revisions. Read/render operations run against a snapshot and do not commit changes. Attempts retain input, logs and result. A crashed host can leave a .lock directory; remove it only after confirming no active operation.
 
 The worker runs arbitrary trusted Python with the local user's privileges. It is explicitly disabled unless BLENDER_TRUSTED_CODE=1. It is not an OS sandbox or safe remote execution service. Use only with trusted agents and an isolated disposable machine if reviewing unknown code. External resources must be packed or managed explicitly; snapshots version the .blend, not arbitrary external files. Each call starts a fresh Blender process, not persistent Python variables or GUI context. See skills/agent-production.md for the creative review loop. The new CI regression creates a model outside the recipe catalog, renders it, revises and animates it, tests failed execution and stale writes, and rolls back through real MCP.
+
+## Autonomous multimodal agent (experimental)
+
+The agent accepts an open-ended brief and optional PNG/JPEG references. A planner generates original incremental bpy scripts or requests native API discovery. A separate critic call receives actual multi-angle images and scene evidence, scores a fixed rubric, and proposes location-specific corrections. The bounded loop retains all attempts, rejects regressions according to provisional review scores, and restores the best reviewed revision. Motion mode samples start/middle/end poses; it is not video-based temporal analysis.
+
+**Safety:** model-generated Python is arbitrary code, not sandboxed. Run only on a disposable isolated worker with no sensitive files, minimal privileges and restricted network access for Blender. The host model transport needs network access; ideally separate it from the worker. Both explicit opt-ins are required. Do not use a privileged workstation or untrusted reference files. References and renders are sent to the configured model provider.
+
+```sh
+export BLENDER_TRUSTED_CODE=1
+export BLENDER_AGENT_ALLOW_GENERATED_CODE=1
+export BLENDER_AGENT_API_KEY=... # set securely, never commit
+python -m agent.cli "An elegant sculptural desk lamp, brushed brass and opal glass" --model YOUR_VISION_MODEL --reference reference.png --max-actions 8
+```
+
+Set BLENDER_AGENT_ENDPOINT to a compatible multimodal chat-completions URL if not using the default OpenAI endpoint. Choose models that support images and JSON-object output; --critic-model selects a separate reviewer. The CLI writes an agent-report.json with scores, evidence, decisions, failed attempts and selected .blend path. A candidate_for_human_review result is not a production-quality certification; budget_exhausted retains the best available reviewed revision. The normal CI uses scripted providers and real Blender, not a paid model. No live model quality evaluation has been performed by this implementation.
