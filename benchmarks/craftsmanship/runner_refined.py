@@ -543,12 +543,13 @@ def main():
     check("animation_frames",len(pngs)==73 and all(p.stat().st_size>1000 for p in pngs),
           frame_count=len(pngs),preview_fps=24,source_fps=24)
 
-try:
-    main()
-    report["passed"]=True
-except Exception:
-    report["passed"]=False
-    report["error"]=traceback.format_exc()
-    raise
-finally:
-    (OUT/"report.json").write_text(json.dumps(report,indent=2)+"\n")
+if __name__=="__main__":
+    try:
+        main()
+        report["passed"]=True
+    except Exception:
+        report["passed"]=False
+        report["error"]=traceback.format_exc()
+        raise
+    finally:
+        (OUT/"report.json").write_text(json.dumps(report,indent=2)+"\n")

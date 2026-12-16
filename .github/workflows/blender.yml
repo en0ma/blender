@@ -12,7 +12,7 @@ jobs:
   headless:
     name: Blender ${{ matrix.version }} CPU
     runs-on: ubuntu-24.04
-    timeout-minutes: 75
+    timeout-minutes: 90
     strategy:
       fail-fast: false
       matrix:
@@ -74,6 +74,18 @@ jobs:
       - name: Encode refined runner animation
         run: |
           ffmpeg -hide_banner -loglevel error -y -framerate 24 -start_number 1 -i artifacts/craftsmanship/runner_refined/frames/frame_%04d.png -c:v libx264 -pix_fmt yuv420p -movflags +faststart artifacts/craftsmanship/runner_refined/animation.mp4
+      - name: Fetch pinned CMU jump capture
+        run: |
+          mkdir -p "$RUNNER_TEMP/capture"
+          curl --fail --location --retry 3 --max-time 90 https://raw.githubusercontent.com/una-dinosauria/cmu-mocap/09a07f54f3bbb58797325f009282d0b2048a2871/data/127/127_21.bvh -o "$RUNNER_TEMP/capture/127_21.bvh"
+          test "$(git hash-object "$RUNNER_TEMP/capture/127_21.bvh")" = abc5b3c0efbb8468dd521f19635cafa82a19078d
+      - name: Retarget actual human jump to runner
+        run: |
+          export BLENDER_CAPTURE_BVH="$RUNNER_TEMP/capture/127_21.bvh"
+          python3 tools/run_blender.py --script benchmarks/craftsmanship/runner_capture.py --output artifacts/craftsmanship/runner_capture --timeout 1500
+      - name: Encode captured motion preview
+        run: |
+          ffmpeg -hide_banner -loglevel error -y -framerate 24 -start_number 1 -i artifacts/craftsmanship/runner_capture/frames/frame_%04d.png -c:v libx264 -pix_fmt yuv420p -movflags +faststart artifacts/craftsmanship/runner_capture/animation.mp4
       - name: Run production benchmark
         run: python3 tools/run_blender.py --script benchmarks/production.py --output artifacts --timeout 900
       - name: Run advanced geometry benchmark
