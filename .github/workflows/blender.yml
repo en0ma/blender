@@ -53,6 +53,11 @@ jobs:
           echo "$RUNNER_TEMP/blender" >> "$GITHUB_PATH"
       - name: Verify Blender
         run: blender --version
+      - name: Build ceramic bowl craftsmanship study
+        run: python3 tools/run_blender.py --script benchmarks/craftsmanship/bowl.py --output artifacts/craftsmanship/bowl --timeout 900
+      - name: Encode bowl animation preview
+        run: |
+          ffmpeg -hide_banner -loglevel error -y -framerate 12 -i artifacts/craftsmanship/bowl/frames/frame_%04d.png -c:v libx264 -pix_fmt yuv420p -movflags +faststart artifacts/craftsmanship/bowl/animation.mp4
       - name: Run production benchmark
         run: python3 tools/run_blender.py --script benchmarks/production.py --output artifacts --timeout 900
       - name: Run advanced geometry benchmark

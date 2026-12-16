@@ -136,3 +136,7 @@ Set BLENDER_AGENT_ENDPOINT to a compatible multimodal chat-completions URL if no
 See [evaluation/README.md](evaluation/README.md) for the visual baseline audit and evaluation protocol. The separate manual [Live multimodal evaluation workflow](.github/workflows/live-agent.yml) requires a repository API secret and a compatible model ID. It runs generated bpy code inside a restricted network-disabled Docker worker, with only the active attempt writable and the revision directory mounted read-only. No paid model calls are triggered on push. The initial isolation regression tests Blender rendering, no external network, read-only revisions and missing credentials inside the worker. This is defense in depth, not a hardened multi-tenant sandbox.
 
 The baseline CI images were visually inspected and are not considered professional quality. A live model run and independent artistic evaluation are still required.
+
+## Blender-only craftsmanship test 01
+
+A deliberately simple [ceramic bowl study](benchmarks/craftsmanship/README.md), authored directly in bpy without external models, generators or paid services. CI renders beauty, interior and underside views and a short lift/tilt/return video. Inspect actual images and video rather than treating a passing report as artistic approval.
