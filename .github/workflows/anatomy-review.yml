@@ -6,6 +6,7 @@ on:
       - 'benchmarks/craftsmanship/anatomy.py'
       - 'benchmarks/craftsmanship/anatomy_v2.py'
       - 'benchmarks/craftsmanship/anatomy_v3.py'
+      - 'benchmarks/craftsmanship/orbital_study.py'
       - '.github/workflows/anatomy-review.yml'
   workflow_dispatch:
 permissions:
@@ -56,7 +57,7 @@ jobs:
       - name: Verify Blender
         run: blender --version
       - name: Build revised anatomical sculpt
-        run: python3 tools/run_blender.py --script benchmarks/craftsmanship/anatomy_v3.py --output artifacts/anatomy --timeout 1500
+        run: python3 tools/run_blender.py --script benchmarks/craftsmanship/orbital_study.py --output artifacts/anatomy --timeout 1500
       - name: Upload sculpt review evidence
         if: always()
         uses: actions/upload-artifact@v4
